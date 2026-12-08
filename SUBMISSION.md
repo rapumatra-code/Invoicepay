@@ -9,8 +9,13 @@ live on a video call (pre-recorded video cannot replace attendance).
 ## Status
 
 - Contract + interface + 12/12 local EVM tests: **done** (this repo).
-- Belum: deploy ke Aevum Testnet + transaksi demo on-chain + repo publik +
-  submit BUIDL di DoraHacks.
+- Repo publik: https://github.com/rapumatra-code/invoicepay (12 file,
+  commit `66f9474e609872443bf0ecf4930f19f133840013`, push 8 Des 2026).
+- Wallet testnet: `0x80cf744C84A8AE2955d4cC3E799Bb8C8dEE039eE`
+  (key lokal chmod 600, tidak pernah ke chat/repo).
+- Discord Rama `putra09432` sejak Okt 2018 — faucet eligible.
+- Belum: klaim faucet Discord → deploy ke Aevum Testnet + transaksi demo
+  on-chain + submit BUIDL di DoraHacks.
 
 ## Langkah Rama
 
