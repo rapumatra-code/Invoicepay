@@ -83,3 +83,9 @@ invoice cannot be paid; merchant cancel; auto-release after the window.
 
 MIT. Dependencies: ethers, ganache, solc (dev/test tooling only; the
 contract itself has no external dependencies).
+
+## Live deployment (Aevum Testnet, chain 44005)
+
+- InvoiceEscrow: [`0x1E2667e6a89FA2cE94f2b074DaA8Fa4A96e851D3`](https://explorer-test.qday.info/address/0x1E2667e6a89FA2cE94f2b074DaA8Fa4A96e851D3)
+- Demo invoice #1 full lifecycle on-chain: create → approve → escrow
+  funding → release (tx links in SUBMISSION.md).
