@@ -1,0 +1,19 @@
+{
+  "name": "invoicepay",
+  "version": "1.0.0",
+  "description": "Stablecoin invoice escrow with agent session keys on QDay Aevum Testnet",
+  "main": "index.js",
+  "scripts": {
+    "compile": "node scripts/compile.js",
+    "test": "node test/invoice-escrow.test.js",
+    "deploy": "node scripts/deploy.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "ethers": "^6.17.0",
+    "ganache": "^7.9.2",
+    "solc": "^0.8.26"
+  }
+}

@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<title>InvoicePay — stablecoin invoice escrow on Aevum</title>
+<style>
+body{background:#0b1220;color:#e2e8f0;font-family:system-ui,sans-serif;margin:0;padding:32px;max-width:760px}
+h1{font-size:28px}.sub{color:#94a3b8}
+.card{background:#111c30;border:1px solid #1e293b;border-radius:14px;padding:20px;margin:18px 0}
+label{display:block;color:#94a3b8;font-size:13px;margin:12px 0 4px}
+input{width:100%;box-sizing:border-box;background:#0b1220;color:#e2e8f0;border:1px solid #1e293b;border-radius:8px;padding:10px}
+button{background:#2563eb;color:#fff;border:0;border-radius:8px;padding:10px 18px;margin:14px 8px 0 0;cursor:pointer}
+#log{white-space:pre-wrap;color:#94a3b8;font-size:14px}
+</style></head><body>
+<h1>InvoicePay</h1>
+<p class="sub">Stablecoin invoice escrow on QDay Aevum Testnet (chain 44005),
+settling in tUSD8. Merchant issues, payer funds escrow, release on delivery —
+or refund on dispute. Agents can pay with capped, expiring session keys.</p>
+
+<div class="card">
+<h2>Connect</h2>
+<label>InvoiceEscrow contract address</label>
+<input id="contract" placeholder="0x… (from scripts/deploy.js)">
+<button id="connect">Connect wallet</button>
+</div>
+
+<div class="card">
+<h2>Merchant: create invoice</h2>
+<label>Payer address</label><input id="payer" placeholder="0x…">
+<label>Amount (tUSD8)</label><input id="amount" type="number" value="250">
+<label>Due in (hours)</label><input id="dueHours" type="number" value="24">
+<button id="create">Create invoice</button>
+</div>
+
+<div class="card">
+<h2>Payer / merchant: act on invoice</h2>
+<label>Invoice ID</label><input id="invoiceId" type="number" value="1">
+<button id="approvePay">Approve tUSD8 + pay</button>
+<button id="release">Release to merchant</button>
+<button id="dispute">Dispute</button>
+<button id="refund">Refund payer (merchant)</button>
+</div>
+
+<p id="log"></p>
+<script src="https://cdn.jsdelivr.net/npm/ethers@6.13.4/dist/ethers.umd.min.js"></script>
+<script>
+const TUSD8 = "0x456569838f1d43009A91ebA4263147Afd7233483";
+const ESCROW_ABI = [
+  "function createInvoice(address payer,uint256 amount,uint64 dueAt,uint64 releaseWindow,bytes32 memoHash) returns (uint256)",
+  "function payInvoice(uint256 id)",
+  "function releaseInvoice(uint256 id)",
+  "function disputeInvoice(uint256 id)",
+  "function refundInvoice(uint256 id)",
+  "function invoices(uint256 id) view returns (address,address,uint256,uint64,uint64,bytes32,uint8)",
+  "event InvoiceCreated(uint256 indexed id,address indexed merchant,address indexed payer,uint256 amount,uint64 dueAt,bytes32 memoHash)"
+];
+const ERC20_ABI = ["function approve(address spender,uint256 amount) returns (bool)"];
+const log = (m) => { document.getElementById("log").textContent += m + "\n"; };
+let signer, escrow;
+document.getElementById("connect").onclick = async () => {
+  const provider = new ethers.BrowserProvider(window.ethereum);
+  await provider.send("eth_requestAccounts", []);
+  signer = await provider.getSigner();
+  escrow = new ethers.Contract(
+    document.getElementById("contract").value.trim(), ESCROW_ABI, signer);
+  log("connected " + await signer.getAddress());
+};
+document.getElementById("create").onclick = async () => {
+  const amount = ethers.parseUnits(document.getElementById("amount").value, 6);
+  const due = Math.floor(Date.now() / 1000) +
+    Number(document.getElementById("dueHours").value) * 3600;
+  const memo = ethers.keccak256(ethers.toUtf8Bytes("invoice-" + Date.now()));
+  const tx = await escrow.createInvoice(
+    document.getElementById("payer").value.trim(), amount, due, 0, memo);
+  log("create tx " + tx.hash); await tx.wait(); log("invoice created");
+};
+document.getElementById("approvePay").onclick = async () => {
+  const id = document.getElementById("invoiceId").value;
+  const inv = await escrow.invoices(id);
+  const token = new ethers.Contract(TUSD8, ERC20_ABI, signer);
+  await (await token.approve(await escrow.getAddress(), inv[2])).wait();
+  const tx = await escrow.payInvoice(id);
+  log("pay tx " + tx.hash); await tx.wait(); log("paid into escrow");
+};
+for (const [btn, fn] of [["release", "releaseInvoice"],
+                         ["dispute", "disputeInvoice"],
+                         ["refund", "refundInvoice"]]) {
+  document.getElementById(btn).onclick = async () => {
+    const tx = await escrow[fn](document.getElementById("invoiceId").value);
+    log(fn + " tx " + tx.hash); await tx.wait(); log(fn + " done");
+  };
+}
+</script>
+</body></html>
