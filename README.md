@@ -89,3 +89,4 @@ contract itself has no external dependencies).
 - InvoiceEscrow: [`0x1E2667e6a89FA2cE94f2b074DaA8Fa4A96e851D3`](https://explorer-test.qday.info/address/0x1E2667e6a89FA2cE94f2b074DaA8Fa4A96e851D3)
 - Demo invoice #1 full lifecycle on-chain: create → approve → escrow
   funding → release (tx links in SUBMISSION.md).
+- Demo video: https://www.youtube.com/watch?v=K4PIZfJBEbg
