@@ -1,5 +1,11 @@
 # InvoicePay — stablecoin invoice escrow with agent session keys
 
+**Live on QDay Aevum Testnet (chain 44005)** · 12/12 tests passing ·
+[Demo video](https://www.youtube.com/watch?v=K4PIZfJBEbg) ·
+[Contract on explorer](https://explorer-test.qday.info/address/0x1E2667e6a89FA2cE94f2b074DaA8Fa4A96e851D3)
+
+![Demo invoice #1 — full lifecycle on-chain: create, approve, escrow funding, release](docs/demo-lifecycle.png)
+
 Invoice payments between strangers have a trust gap: the payer does not want
 to pay before delivery, the merchant does not want to deliver before
 payment. **InvoicePay** closes it with escrow on the QDay Aevum Testnet,
